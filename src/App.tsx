@@ -72,8 +72,8 @@ export function App() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#f4efe6] text-[#141210] selection:bg-[#d95d39] selection:text-[#f4efe6]">
-      {/* Subtle Paper Grain Overlay */}
-      <div className="grain-overlay fixed inset-0 z-40 pointer-events-none" />
+      {/* Subtle Paper Grain Overlay (desktop only to prevent mobile scroll jitter) */}
+      <div className="grain-overlay hidden md:block fixed inset-0 z-40 pointer-events-none" />
 
       {/* Top Equilibrium Scroll Bar */}
       <motion.div
@@ -82,14 +82,14 @@ export function App() {
       />
 
       {/* Floating Pill Navigation */}
-      <header className="sticky top-3 z-40 px-4 sm:px-8 max-w-7xl mx-auto">
-        <nav className="px-4 sm:px-6 py-3 rounded-full bg-[#f4efe6]/85 backdrop-blur-xl border border-[#141210]/12 shadow-lg flex items-center justify-between gap-4">
-          <a href="#" className="flex items-center gap-3 group shrink-0">
-            <span className="w-9 h-9 rounded-full bg-[#141210] text-[#f4efe6] flex items-center justify-center font-display font-extrabold text-xs tracking-tighter group-hover:bg-[#d95d39] transition-colors shrink-0">
+      <header className="sticky top-2.5 sm:top-3 z-40 px-3 sm:px-8 max-w-7xl mx-auto">
+        <nav className="w-full px-3 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#f4efe6]/90 backdrop-blur-xl border border-[#141210]/12 shadow-lg flex items-center justify-between gap-2 sm:gap-4 overflow-hidden">
+          <a href="#" className="flex items-center gap-2 sm:gap-3 group min-w-0">
+            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#141210] text-[#f4efe6] flex items-center justify-center font-display font-extrabold text-[11px] sm:text-xs tracking-tighter group-hover:bg-[#d95d39] transition-colors shrink-0">
               BNB
             </span>
-            <div className="leading-tight whitespace-nowrap">
-              <span className="font-display font-bold text-sm sm:text-base tracking-tight block">
+            <div className="leading-tight min-w-0">
+              <span className="font-display font-bold text-[13px] sm:text-base tracking-tight block truncate">
                 Binge N Balance
               </span>
               <span className="font-mono-code text-[10px] uppercase tracking-widest text-[#5a5248] hidden sm:block">
@@ -116,10 +116,10 @@ export function App() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               onClick={() => setTrayOpen(true)}
-              className="relative px-3.5 py-2 rounded-full bg-[#ebe3d5] hover:bg-[#e1d6c2] border border-[#141210]/12 text-xs font-mono-code flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+              className="relative px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-[#ebe3d5] hover:bg-[#e1d6c2] border border-[#141210]/12 text-[11px] sm:text-xs font-mono-code flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               aria-label="Open pre-order tray"
             >
               <ShoppingBag className="w-3.5 h-3.5 text-[#d95d39]" />
@@ -131,9 +131,10 @@ export function App() {
 
             <button
               onClick={() => scrollToSection('reserve')}
-              className="px-4 py-2 rounded-full bg-[#141210] hover:bg-[#d95d39] text-[#f4efe6] text-xs font-mono-code uppercase tracking-wider transition cursor-pointer whitespace-nowrap"
+              className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#141210] hover:bg-[#d95d39] text-[#f4efe6] text-[11px] sm:text-xs font-mono-code uppercase tracking-wider transition cursor-pointer whitespace-nowrap"
             >
-              Book Seat
+              <span className="sm:hidden">Book</span>
+              <span className="hidden sm:inline">Book Seat</span>
             </button>
           </div>
         </nav>
@@ -181,19 +182,19 @@ export function App() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.22 }}
-              className="grid grid-cols-3 gap-3 pt-1"
+              className="grid grid-cols-3 gap-2 sm:gap-3 pt-1"
             >
-              <div className="p-3 rounded-2xl bg-[#ebe3d5]/65 border border-[#141210]/10">
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-[#ebe3d5]/65 border border-[#141210]/10">
                 <div className="font-mono-code text-[10px] uppercase text-[#5a5248]">Rating</div>
-                <div className="font-serif-editorial text-lg font-bold text-[#141210]">4.6 ★</div>
+                <div className="font-serif-editorial text-base sm:text-lg font-bold text-[#141210]">4.6 ★</div>
               </div>
-              <div className="p-3 rounded-2xl bg-[#ebe3d5]/65 border border-[#141210]/10">
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-[#ebe3d5]/65 border border-[#141210]/10">
                 <div className="font-mono-code text-[10px] uppercase text-[#5a5248]">For Two</div>
-                <div className="font-mono-code text-sm font-bold text-[#141210] mt-0.5">₹800</div>
+                <div className="font-mono-code text-xs sm:text-sm font-bold text-[#141210] mt-0.5">₹800</div>
               </div>
-              <div className="p-3 rounded-2xl bg-[#ebe3d5]/65 border border-[#141210]/10">
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-[#ebe3d5]/65 border border-[#141210]/10">
                 <div className="font-mono-code text-[10px] uppercase text-[#5a5248]">Gaming</div>
-                <div className="font-mono-code text-xs font-bold text-[#1a4d3e] mt-1">
+                <div className="font-mono-code text-[11px] sm:text-xs font-bold text-[#1a4d3e] mt-1 whitespace-nowrap">
                   Snooker + PS5
                 </div>
               </div>

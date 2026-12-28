@@ -20,6 +20,7 @@ export interface BranchInfo {
 export interface CafeScene {
   id: string;
   tabLabel: string;
+  mobileTabLabel: string;
   eyebrow: string;
   title: string;
   caption: string;
@@ -76,6 +77,7 @@ export const CAFE_SCENES: CafeScene[] = [
   {
     id: 'golden-hour',
     tabLabel: '01 / Main Floor & Snooker',
+    mobileTabLabel: '01 / Lounge',
     eyebrow: 'Makhmalabad Rd Flagship',
     title: 'Sunlit Terracotta Bistro & Snooker Archway',
     caption:
@@ -86,6 +88,7 @@ export const CAFE_SCENES: CafeScene[] = [
   {
     id: 'peach-hour',
     tabLabel: '02 / The Peach Hour Nook',
+    mobileTabLabel: '02 / Peach Hour',
     eyebrow: '5:30 PM Sunset Ritual',
     title: 'Arched Window Alcove & Craft Coolers',
     caption:
@@ -96,6 +99,7 @@ export const CAFE_SCENES: CafeScene[] = [
   {
     id: 'awadhi-kitchen',
     tabLabel: '03 / Awadhi Fire Kitchen',
+    mobileTabLabel: '03 / Kitchen',
     eyebrow: 'Signature Plates',
     title: 'Charcoal Galauti Kebabs & Ulte-Tawe Paratha',
     caption:

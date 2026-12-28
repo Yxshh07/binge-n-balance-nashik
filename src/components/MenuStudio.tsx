@@ -60,21 +60,21 @@ export function MenuStudio({ cart, onUpdateCart, onOpenTray }: MenuStudioProps) 
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
+          <div className="relative w-full sm:w-72">
             <Search className="w-4 h-4 text-[#5a5248] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search kebabs, burger, coffee..."
-              className="pl-10 pr-4 py-2.5 rounded-full bg-[#ebe3d5]/70 border border-[#141210]/15 text-sm text-[#141210] placeholder:text-[#5a5248]/70 focus:outline-none focus:border-[#d95d39] w-64 transition"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#ebe3d5]/70 border border-[#141210]/15 text-sm text-[#141210] placeholder:text-[#5a5248]/70 focus:outline-none focus:border-[#d95d39] transition"
             />
           </div>
           {totalItemsInCart > 0 && (
             <button
               onClick={onOpenTray}
-              className="px-5 py-2.5 rounded-full bg-[#141210] text-[#f4efe6] font-mono-code text-xs uppercase tracking-wider hover:bg-[#d95d39] transition cursor-pointer shadow-lg"
+              className="px-5 py-2.5 rounded-full bg-[#141210] text-[#f4efe6] font-mono-code text-xs uppercase tracking-wider hover:bg-[#d95d39] transition cursor-pointer shadow-lg self-start sm:self-auto whitespace-nowrap"
             >
               Table Tray ({totalItemsInCart})
             </button>
@@ -135,19 +135,17 @@ export function MenuStudio({ cart, onUpdateCart, onOpenTray }: MenuStudioProps) 
       </div>
 
       {/* Menu Grid with Real AI Dish Photography */}
-      <motion.div layout className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
         <AnimatePresence mode="popLayout">
           {filteredItems.map((item) => {
             const qty = cart[item.id] || 0;
             return (
               <motion.article
-                layout
                 key={item.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.25 }}
-                whileHover={{ y: -3 }}
+                transition={{ duration: 0.2 }}
                 className="group relative flex flex-col sm:flex-row gap-5 p-4 sm:p-5 rounded-3xl bg-[#ebe3d5]/55 hover:bg-[#ebe3d5]/90 border border-[#141210]/10 hover:border-[#c8a25a]/70 transition-colors shadow-sm"
               >
                 {/* AI-Generated Dish Image */}
@@ -244,7 +242,7 @@ export function MenuStudio({ cart, onUpdateCart, onOpenTray }: MenuStudioProps) 
             );
           })}
         </AnimatePresence>
-      </motion.div>
+      </div>
 
       {/* Also Fresh at the Bistro Counter */}
       <div className="mt-10 p-5 sm:p-6 rounded-3xl bg-[#ebe3d5]/45 border border-[#141210]/10 flex flex-col md:flex-row md:items-center justify-between gap-4">

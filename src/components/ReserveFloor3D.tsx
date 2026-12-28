@@ -25,9 +25,9 @@ const CAMERA_PRESETS: Record<
   { label: string; pos: [number, number, number]; yaw: number }
 > = {
   isometric: { label: 'Overview', pos: [0, 7.6, 9.8], yaw: 0.22 },
-  dining: { label: 'Bistro Wing', pos: [-3.2, 5.4, 7.2], yaw: 0.42 },
-  gaming: { label: 'Snooker & PS5', pos: [2.8, 5.2, 7.0], yaw: -0.35 },
-  top: { label: 'Top Plan', pos: [0, 11.8, 2.2], yaw: 0 },
+  dining: { label: 'Bistro Wing', pos: [-2.6, 5.8, 7.8], yaw: 0.38 },
+  gaming: { label: 'Snooker & PS5', pos: [2.4, 5.6, 7.6], yaw: -0.32 },
+  top: { label: 'Top Plan', pos: [0, 12.2, 2.2], yaw: 0 },
 };
 
 export function ReserveFloor3D({
@@ -59,6 +59,11 @@ export function ReserveFloor3D({
     onSelectRef.current = onSelectSeat;
   }, [onSelectSeat]);
 
+  useEffect(() => {
+    setCameraPreset('isometric');
+    presetRef.current = 'isometric';
+  }, [branchId]);
+
   const applyPreset = (preset: CameraPreset) => {
     setCameraPreset(preset);
     presetRef.current = preset;
@@ -70,11 +75,18 @@ export function ReserveFloor3D({
 
     const scene = new THREE.Scene();
     const width = container.clientWidth || 640;
-    const height = container.clientHeight || 460;
+    const height = container.clientHeight || 420;
+    const initialAspect = width / height;
+    const getAspectScale = (asp: number) => (asp < 1.15 ? Math.min(1.85, 1.32 / Math.max(0.62, asp)) : 1);
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-    camera.position.set(0, 7.6, 9.8);
-    camera.lookAt(0, 0.2, 0);
+    const initScale = getAspectScale(initialAspect);
+    camera.position.set(
+      CAMERA_PRESETS.isometric.pos[0] * initScale,
+      CAMERA_PRESETS.isometric.pos[1] * initScale,
+      CAMERA_PRESETS.isometric.pos[2] * initScale
+    );
+    camera.lookAt(0, 0.15, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -85,9 +97,9 @@ export function ReserveFloor3D({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
-    // Warm Golden-Hour + Emerald Lounge Lighting
     const ambient = new THREE.AmbientLight(0xf6efe4, 0.92);
     scene.add(ambient);
 
@@ -106,7 +118,6 @@ export function ReserveFloor3D({
     const roomGroup = new THREE.Group();
     scene.add(roomGroup);
 
-    // Floor Slab
     const slabMat = new THREE.MeshStandardMaterial({
       color: 0x26211d,
       roughness: 0.72,
@@ -120,7 +131,6 @@ export function ReserveFloor3D({
     gridHelper.position.y = 0.01;
     roomGroup.add(gridHelper);
 
-    // Terracotta-Plaster Architectural Walls
     const wallMat = new THREE.MeshStandardMaterial({
       color: 0x3a2f27,
       roughness: 0.84,
@@ -134,7 +144,6 @@ export function ReserveFloor3D({
     leftWall.position.set(-5.2, 1.12, 0);
     roomGroup.add(leftWall);
 
-    // Peach Hour glowing window panels
     const windowGlowMat = new THREE.MeshStandardMaterial({
       color: 0xf4a67b,
       emissive: 0xd95d39,
@@ -156,14 +165,12 @@ export function ReserveFloor3D({
     wallTrim.position.set(0, 1.98, -4.06);
     roomGroup.add(wallTrim);
 
-    // Archway Divider Pillar for Makhmalabad Flagship (separating Bistro & Snooker wings)
     if (branchId === 'makhmalabad') {
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.2, 1.1), wallMat);
       pillar.position.set(0.85, 1.1, -3.55);
       roomGroup.add(pillar);
     }
 
-    // Espresso & Cold Coffee Counter
     const barCounter = new THREE.Mesh(
       new THREE.BoxGeometry(branchId === 'makhmalabad' ? 2.6 : 3.4, 0.72, 0.85),
       new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.6 })
@@ -178,7 +185,6 @@ export function ReserveFloor3D({
     barTop.position.set(-2.6, 0.74, -3.5);
     roomGroup.add(barTop);
 
-    // Decorative Potted Indoor Fig Plants
     const potMat = new THREE.MeshStandardMaterial({ color: 0xc9b9a6, roughness: 0.8 });
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b4e, roughness: 0.6 });
     [
@@ -262,7 +268,6 @@ export function ReserveFloor3D({
         whiteBall.position.set(0.22, 0.66, 0.45);
         g.add(whiteBall);
 
-        // Overhead brass pendant shade
         const lampBar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.22), brassMat);
         lampBar.position.set(0, 1.95, 0);
         g.add(lampBar);
@@ -358,7 +363,6 @@ export function ReserveFloor3D({
       beacon.position.y = 1.28;
       g.add(beacon);
 
-      // Anchor point for floating DOM label projection
       const anchor = new THREE.Object3D();
       anchor.position.set(0, 1.55, 0);
       g.add(anchor);
@@ -375,11 +379,15 @@ export function ReserveFloor3D({
       seatNodes.push({ seat, group: g, ring, beacon, hitbox, anchor });
     });
 
-    // Camera & drag orbit state
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2(-99, -99);
-    const targetCamPos = new THREE.Vector3(...CAMERA_PRESETS.isometric.pos);
-    const lookTarget = new THREE.Vector3(0, 0.25, 0);
+    let currentAspectScale = initScale;
+    const targetCamPos = new THREE.Vector3(
+      CAMERA_PRESETS.isometric.pos[0] * initScale,
+      CAMERA_PRESETS.isometric.pos[1] * initScale,
+      CAMERA_PRESETS.isometric.pos[2] * initScale
+    );
+    const lookTarget = new THREE.Vector3(0, 0.15, 0);
     let lastAppliedPreset: CameraPreset = 'isometric';
     let isDragging = false;
     let dragDistance = 0;
@@ -406,27 +414,29 @@ export function ReserveFloor3D({
         prevX = e.clientX;
       }
 
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(hitboxes, false);
-      if (hits.length > 0) {
-        const sid = hits[0].object.userData.seatId as string;
-        if (hoveredId !== sid) {
-          hoveredId = sid;
-          const found = seats.find((s) => s.id === sid) || null;
-          setHoveredSeat(found);
+      if (e.pointerType !== 'touch') {
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(hitboxes, false);
+        if (hits.length > 0) {
+          const sid = hits[0].object.userData.seatId as string;
+          if (hoveredId !== sid) {
+            hoveredId = sid;
+            const found = seats.find((s) => s.id === sid) || null;
+            setHoveredSeat(found);
+          }
+          container.style.cursor = 'pointer';
+        } else {
+          if (hoveredId !== null) {
+            hoveredId = null;
+            setHoveredSeat(null);
+          }
+          container.style.cursor = isDragging ? 'grabbing' : 'grab';
         }
-        container.style.cursor = 'pointer';
-      } else {
-        if (hoveredId !== null) {
-          hoveredId = null;
-          setHoveredSeat(null);
-        }
-        container.style.cursor = isDragging ? 'grabbing' : 'grab';
       }
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (isDragging && dragDistance < 8) {
+      if (isDragging && dragDistance < 10) {
         const rect = container.getBoundingClientRect();
         mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -450,7 +460,15 @@ export function ReserveFloor3D({
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w > 0 && h > 0) {
-        camera.aspect = w / h;
+        const asp = w / h;
+        currentAspectScale = getAspectScale(asp);
+        const p = CAMERA_PRESETS[presetRef.current];
+        targetCamPos.set(
+          p.pos[0] * currentAspectScale,
+          p.pos[1] * currentAspectScale,
+          p.pos[2] * currentAspectScale
+        );
+        camera.aspect = asp;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
       }
@@ -468,7 +486,11 @@ export function ReserveFloor3D({
       if (presetRef.current !== lastAppliedPreset) {
         lastAppliedPreset = presetRef.current;
         const p = CAMERA_PRESETS[lastAppliedPreset];
-        targetCamPos.set(...p.pos);
+        targetCamPos.set(
+          p.pos[0] * currentAspectScale,
+          p.pos[1] * currentAspectScale,
+          p.pos[2] * currentAspectScale
+        );
         targetYaw = p.yaw;
       }
 
@@ -507,14 +529,16 @@ export function ReserveFloor3D({
         beacon.position.y = (isSelected ? 1.5 : 1.24) + Math.sin(t * 2.5 + seat.position[0]) * 0.06;
         beacon.scale.setScalar(isSelected ? 1.45 : isHovered ? 1.2 : matchesZone ? 0.9 : 0.5);
 
-        // Project 3D anchor to 2D floating badge
         const btn = labelRefs.current[seat.id];
         if (btn && viewW > 0 && viewH > 0) {
           anchor.getWorldPosition(projVec);
           projVec.project(camera);
-          const x = (projVec.x * 0.5 + 0.5) * viewW;
-          const y = (-projVec.y * 0.5 + 0.5) * viewH;
-          btn.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+          const rawX = (projVec.x * 0.5 + 0.5) * viewW;
+          const rawY = (-projVec.y * 0.5 + 0.5) * viewH;
+          const padX = Math.min(44, viewW * 0.13);
+          const clampedX = Math.max(padX, Math.min(viewW - padX, rawX));
+          const clampedY = Math.max(30, Math.min(viewH - 10, rawY));
+          btn.style.transform = `translate(-50%, -100%) translate(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px)`;
           btn.style.opacity = matchesZone || isSelected ? '1' : '0.32';
         }
       });
@@ -538,96 +562,99 @@ export function ReserveFloor3D({
   }, [branchId, seats]);
 
   return (
-    <div className="relative w-full h-[400px] sm:h-[470px] rounded-3xl overflow-hidden bg-[#161412] border border-[#c8a25a]/30 shadow-2xl">
-      <div ref={mountRef} className="w-full h-full" />
-
-      {/* Projected Clickable 3D Floating Table Pins */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {seats.map((seat) => {
-          const isSelected = seat.id === selectedSeatId;
-          return (
-            <button
-              key={seat.id}
-              ref={(el) => {
-                labelRefs.current[seat.id] = el;
-              }}
-              type="button"
-              onClick={() => onSelectSeat(seat.id)}
-              className={`pointer-events-auto absolute top-0 left-0 px-2.5 py-1 rounded-full text-[10px] font-mono-code tracking-tight whitespace-nowrap transition-colors shadow-lg border cursor-pointer ${
-                isSelected
-                  ? 'bg-[#d95d39] text-[#f4efe6] border-[#f4efe6]/70 font-semibold z-20'
-                  : 'bg-[#141210]/85 text-[#f4efe6]/90 border-[#c8a25a]/40 hover:bg-[#1a4d3e] z-10'
-              }`}
-            >
-              {seat.shortLabel}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Top HUD + Camera Viewpoint Switcher */}
-      <div className="pointer-events-none absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-30">
-        <div className="px-3.5 py-1.5 rounded-full bg-[#141210]/88 backdrop-blur-md border border-[#f4efe6]/15 text-[11px] font-mono-code uppercase tracking-wider text-[#f4efe6] flex items-center gap-2">
+    <div className="w-full rounded-3xl overflow-hidden bg-[#161412] border border-[#c8a25a]/30 shadow-2xl flex flex-col">
+      {/* Dedicated Top Bezel: Title + Camera Presets (Never overlaps 3D pins!) */}
+      <div className="px-3.5 sm:px-4 py-3 bg-[#141210] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-3 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[10px] sm:text-[11px] font-mono-code uppercase tracking-wider text-[#f4efe6] flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#2a9d7c] animate-pulse" />
           Live 3D Floor Explorer
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1 p-1 rounded-full bg-[#141210]/88 backdrop-blur-md border border-white/15">
-          {(Object.keys(CAMERA_PRESETS) as CameraPreset[]).map((pKey) => (
-            <button
-              key={pKey}
-              type="button"
-              onClick={() => applyPreset(pKey)}
-              className={`px-2.5 py-1 rounded-full text-[10px] font-mono-code transition cursor-pointer ${
-                cameraPreset === pKey
-                  ? 'bg-[#c8a25a] text-[#141210] font-semibold'
-                  : 'text-[#f4efe6]/70 hover:text-[#f4efe6]'
-              }`}
-            >
-              {CAMERA_PRESETS[pKey].label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/12">
+          {(Object.keys(CAMERA_PRESETS) as CameraPreset[])
+            .filter((pKey) => branchId === 'makhmalabad' || pKey !== 'gaming')
+            .map((pKey) => (
+              <button
+                key={pKey}
+                type="button"
+                onClick={() => applyPreset(pKey)}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-mono-code transition cursor-pointer whitespace-nowrap ${
+                  cameraPreset === pKey
+                    ? 'bg-[#c8a25a] text-[#141210] font-semibold'
+                    : 'text-[#f4efe6]/75 hover:text-[#f4efe6]'
+                }`}
+              >
+                {CAMERA_PRESETS[pKey].label}
+              </button>
+            ))}
         </div>
       </div>
 
-      {/* Bottom Hover Inspector or Drag Hint */}
-      {hoveredSeat ? (
-        <div className="pointer-events-none absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-xs px-4 py-3 rounded-2xl bg-[#141210]/92 backdrop-blur-md border border-[#c8a25a]/45 text-[#f4efe6] shadow-xl z-30">
-          <div className="flex items-center justify-between gap-3">
-            <span className="font-display font-bold text-sm text-[#f4efe6]">
-              {hoveredSeat.label}
-            </span>
-            <span className="font-mono-code text-[11px] px-2 py-0.5 rounded-full bg-[#d95d39]/25 text-[#f1a988]">
-              {hoveredSeat.capacity}
-            </span>
-          </div>
-          <p className="text-xs text-[#f4efe6]/70 mt-1">{hoveredSeat.vibeNote}</p>
+      {/* Unobstructed 3D Canvas + Clamped Projected Pins */}
+      <div className="relative w-full h-[330px] sm:h-[420px]">
+        <div ref={mountRef} className="w-full h-full" />
+
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {seats.map((seat) => {
+            const isSelected = seat.id === selectedSeatId;
+            return (
+              <button
+                key={seat.id}
+                ref={(el) => {
+                  labelRefs.current[seat.id] = el;
+                }}
+                type="button"
+                onClick={() => onSelectSeat(seat.id)}
+                className={`pointer-events-auto absolute top-0 left-0 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-mono-code tracking-tight whitespace-nowrap transition-colors shadow-lg border cursor-pointer ${
+                  isSelected
+                    ? 'bg-[#d95d39] text-[#f4efe6] border-[#f4efe6]/75 font-semibold z-20'
+                    : 'bg-[#141210]/90 text-[#f4efe6]/90 border-[#c8a25a]/45 hover:bg-[#1a4d3e] z-10'
+                }`}
+              >
+                {seat.shortLabel}
+              </button>
+            );
+          })}
         </div>
-      ) : (
-        <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-code text-[#f4efe6]/75 z-30">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1.5 bg-[#141210]/85 px-2.5 py-1 rounded-full border border-white/10">
-              <i className="w-2 h-2 rounded-full bg-[#d95d39]" /> Bistro
-            </span>
-            <span className="flex items-center gap-1.5 bg-[#141210]/85 px-2.5 py-1 rounded-full border border-white/10">
-              <i className="w-2 h-2 rounded-full bg-[#e89b74]" /> Peach Nook
-            </span>
-            {branchId === 'makhmalabad' && (
-              <>
-                <span className="flex items-center gap-1.5 bg-[#141210]/85 px-2.5 py-1 rounded-full border border-white/10">
-                  <i className="w-2 h-2 rounded-full bg-[#1e6b52]" /> Snooker
-                </span>
-                <span className="flex items-center gap-1.5 bg-[#141210]/85 px-2.5 py-1 rounded-full border border-white/10">
-                  <i className="w-2 h-2 rounded-full bg-[#c8a25a]" /> PS5 Pod
-                </span>
-              </>
-            )}
+
+        {/* Desktop Hover Inspector */}
+        {hoveredSeat && (
+          <div className="pointer-events-none hidden sm:block absolute bottom-3 left-3 max-w-xs px-4 py-3 rounded-2xl bg-[#141210]/92 backdrop-blur-md border border-[#c8a25a]/45 text-[#f4efe6] shadow-xl z-30">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-display font-bold text-sm text-[#f4efe6]">
+                {hoveredSeat.label}
+              </span>
+              <span className="font-mono-code text-[11px] px-2 py-0.5 rounded-full bg-[#d95d39]/25 text-[#f1a988] whitespace-nowrap">
+                {hoveredSeat.capacity}
+              </span>
+            </div>
+            <p className="text-xs text-[#f4efe6]/70 mt-1">{hoveredSeat.vibeNote}</p>
           </div>
-          <span className="hidden sm:inline bg-[#141210]/85 px-2.5 py-1 rounded-full border border-white/10">
-            Click any pin or drag to orbit
+        )}
+      </div>
+
+      {/* Dedicated Bottom Bezel Legend (Never covers or collides with 3D tables!) */}
+      <div className="px-3.5 sm:px-4 py-2.5 bg-[#141210] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-code text-[#f4efe6]/75">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span className="flex items-center gap-1.5">
+            <i className="w-2 h-2 rounded-full bg-[#d95d39]" /> Bistro
           </span>
+          <span className="flex items-center gap-1.5">
+            <i className="w-2 h-2 rounded-full bg-[#e89b74]" /> Peach Nook
+          </span>
+          {branchId === 'makhmalabad' && (
+            <>
+              <span className="flex items-center gap-1.5">
+                <i className="w-2 h-2 rounded-full bg-[#1e6b52]" /> Snooker
+              </span>
+              <span className="flex items-center gap-1.5">
+                <i className="w-2 h-2 rounded-full bg-[#c8a25a]" /> PS5 Pod
+              </span>
+            </>
+          )}
         </div>
-      )}
+        <span className="text-[#f4efe6]/55">Tap any pin or drag to orbit</span>
+      </div>
     </div>
   );
 }

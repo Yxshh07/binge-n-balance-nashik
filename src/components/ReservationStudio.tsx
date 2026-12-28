@@ -272,11 +272,11 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display font-bold text-sm text-[#f4efe6] flex items-center gap-2">
+                      <span className="font-display font-bold text-sm text-[#f4efe6] flex items-center gap-2 min-w-0">
                         <ZoneIcon zone={s.zone} />
-                        {s.label}
+                        <span className="truncate">{s.label}</span>
                       </span>
-                      <span className="font-mono-code text-[11px] text-[#c8a25a]">
+                      <span className="font-mono-code text-[11px] text-[#c8a25a] whitespace-nowrap shrink-0">
                         {s.capacity}
                       </span>
                     </div>
@@ -371,13 +371,14 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
                       {TIME_SLOTS.map((t) => {
                         const isAvail = activeSeat.availableSlots.includes(t);
                         const active = slot === t;
+                        const mobileLabel = t.includes('Peach Hour') ? '05:30 PM • Peach' : t;
                         return (
                           <button
                             key={t}
                             type="button"
                             disabled={!isAvail}
                             onClick={() => setSlot(t)}
-                            className={`px-3 py-2 rounded-xl text-xs font-mono-code text-left border transition ${
+                            className={`px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-mono-code text-left border transition whitespace-nowrap truncate ${
                               !isAvail
                                 ? 'opacity-35 cursor-not-allowed border-white/5 bg-white/[0.02] line-through'
                                 : active
@@ -385,7 +386,8 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
                                 : 'bg-[#121417] border-white/12 text-[#f4efe6]/80 hover:border-[#c8a25a] cursor-pointer'
                             }`}
                           >
-                            {t}
+                            <span className="sm:hidden">{mobileLabel}</span>
+                            <span className="hidden sm:inline">{t}</span>
                           </button>
                         );
                       })}
@@ -459,7 +461,7 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Optional note (e.g. Birthday setup, FIFA tournament, Peach Hour)"
+                    placeholder="Note (e.g. Birthday, FIFA, Peach Hour)"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#121417] border border-white/15 text-sm text-[#f4efe6] placeholder:text-[#f4efe6]/40 focus:outline-none focus:border-[#d95d39]"
                   />
 
