@@ -15,8 +15,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import {
-  BRANCHES,
-  type BranchId,
+  FLAGSHIP_VENUE,
   FLOOR_SEATS,
   MENU_ITEMS,
   TIME_SLOTS,
@@ -30,7 +29,6 @@ interface ReservationStudioProps {
 
 interface ConfirmedBooking {
   code: string;
-  branchId: BranchId;
   seatLabel: string;
   zoneName: string;
   date: string;
@@ -61,26 +59,20 @@ function ZoneIcon({ zone }: { zone: ZoneType }) {
 }
 
 export function ReservationStudio({ cart }: ReservationStudioProps) {
-  const [branchId, setBranchId] = useState<BranchId>('makhmalabad');
   const [activeZone, setActiveZone] = useState<'all' | ZoneType>('all');
-
-  const branchSeats = useMemo(
-    () => FLOOR_SEATS.filter((s) => s.branchId === branchId),
-    [branchId]
-  );
 
   const visibleSeats = useMemo(
     () =>
       activeZone === 'all'
-        ? branchSeats
-        : branchSeats.filter((s) => s.zone === activeZone),
-    [branchSeats, activeZone]
+        ? FLOOR_SEATS
+        : FLOOR_SEATS.filter((s) => s.zone === activeZone),
+    [activeZone]
   );
 
   const [selectedSeatId, setSelectedSeatId] = useState<string>('M-S1');
   const activeSeat = useMemo(
-    () => branchSeats.find((s) => s.id === selectedSeatId) || branchSeats[0],
-    [branchSeats, selectedSeatId]
+    () => FLOOR_SEATS.find((s) => s.id === selectedSeatId) || FLOOR_SEATS[0],
+    [selectedSeatId]
   );
 
   const [date, setDate] = useState<string>(() => {
@@ -96,18 +88,10 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
   const [confirmed, setConfirmed] = useState<ConfirmedBooking | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const handleBranchSwitch = (id: BranchId) => {
-    setBranchId(id);
-    setActiveZone('all');
-    const firstSeat = FLOOR_SEATS.find((s) => s.branchId === id);
-    if (firstSeat) setSelectedSeatId(firstSeat.id);
-    setConfirmed(null);
-  };
-
   const handleZoneChange = (zone: 'all' | ZoneType) => {
     setActiveZone(zone);
     if (zone !== 'all') {
-      const match = branchSeats.find((s) => s.zone === zone);
+      const match = FLOOR_SEATS.find((s) => s.zone === zone);
       if (match) setSelectedSeatId(match.id);
     }
   };
@@ -130,8 +114,7 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
     if (!guestName.trim() || !phone.trim()) return;
     const rand = Math.floor(1000 + Math.random() * 9000);
     setConfirmed({
-      code: `BNB-${branchId === 'makhmalabad' ? 'MK' : 'TN'}-${rand}`,
-      branchId,
+      code: `BNB-MK-${rand}`,
       seatLabel: activeSeat.label,
       zoneName: activeSeat.zoneName,
       date,
@@ -152,13 +135,6 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const branch = BRANCHES[branchId];
-
-  const availableZoneFilters = useMemo(() => {
-    const zonesPresent = new Set(branchSeats.map((s) => s.zone));
-    return ZONE_FILTERS.filter((f) => f.id === 'all' || zonesPresent.has(f.id));
-  }, [branchSeats]);
-
   return (
     <section
       id="reserve"
@@ -168,7 +144,7 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
       <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#1a4d3e]/25 blur-3xl" />
 
       <div className="relative max-w-7xl mx-auto">
-        {/* Heading + Branch Switcher */}
+        {/* Heading */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c8a25a]/15 border border-[#c8a25a]/30 font-mono-code text-[11px] uppercase tracking-widest text-[#c8a25a] mb-4">
@@ -179,40 +155,27 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
               Choose Your <span className="italic text-[#e88d67]">Table, Nook, or Cue Bay</span>
             </h2>
             <p className="mt-3 text-[#f4efe6]/70 max-w-2xl text-sm sm:text-base">
-              Walk the interactive 3D floor of Makhmalabad &amp; Thatte Nagar before you arrive.
+              Walk the interactive 3D floor of our Makhmalabad Road flagship before you arrive.
               Filter by zone, switch camera viewpoints, and lock your exact spot directly.
             </p>
           </div>
 
-          <div className="inline-flex p-1.5 rounded-2xl bg-[#1c1f24] border border-white/10 self-start">
-            {(Object.keys(BRANCHES) as BranchId[]).map((id) => {
-              const active = branchId === id;
-              return (
-                <button
-                  key={id}
-                  onClick={() => handleBranchSwitch(id)}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
-                    active
-                      ? 'bg-[#d95d39] text-[#f4efe6] shadow-md'
-                      : 'text-[#f4efe6]/65 hover:text-[#f4efe6]'
-                  }`}
-                >
-                  {BRANCHES[id].shortName}
-                </button>
-              );
-            })}
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#1c1f24] border border-white/10 font-mono-code text-xs text-[#c8a25a] self-start">
+            <Clock className="w-3.5 h-3.5" />
+            {FLAGSHIP_VENUE.hours}
           </div>
         </div>
 
-        {/* Branch Address + Zone Filter Strip */}
+        {/* Venue Address + Zone Filter Strip */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-5 py-3.5 rounded-2xl bg-white/[0.04] border border-white/10 mb-8 text-xs sm:text-sm">
           <div className="flex flex-wrap items-center gap-2.5 text-[#f4efe6]/85">
             <MapPin className="w-4 h-4 text-[#d95d39] shrink-0" />
             <span>
-              <strong>{branch.name}:</strong> {branch.address} ({branch.landmark})
+              <strong>{FLAGSHIP_VENUE.name}:</strong> {FLAGSHIP_VENUE.address} (
+              {FLAGSHIP_VENUE.landmark})
             </span>
             <a
-              href={branch.googleMapsUrl}
+              href={FLAGSHIP_VENUE.googleMapsUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#d95d39] text-[11px] font-mono-code text-[#f4efe6] transition"
@@ -222,7 +185,7 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
             </a>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {availableZoneFilters.map((zf) => (
+            {ZONE_FILTERS.map((zf) => (
               <button
                 key={zf.id}
                 type="button"
@@ -244,8 +207,7 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
           {/* Left 7 cols: Refined 3D Lounge Explorer + Seat Roster */}
           <div className="lg:col-span-7 space-y-5">
             <ReserveFloor3D
-              branchId={branchId}
-              seats={branchSeats}
+              seats={FLOOR_SEATS}
               selectedSeatId={activeSeat.id}
               activeZone={activeZone}
               onSelectSeat={(sid) => {
@@ -518,10 +480,8 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
 
                   <dl className="grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <dt className="font-mono-code uppercase text-[#5a5248]">Nashik Outlet</dt>
-                      <dd className="font-semibold mt-0.5">
-                        {BRANCHES[confirmed.branchId].shortName}
-                      </dd>
+                      <dt className="font-mono-code uppercase text-[#5a5248]">Location</dt>
+                      <dd className="font-semibold mt-0.5">{FLAGSHIP_VENUE.shortName}</dd>
                     </div>
                     <div>
                       <dt className="font-mono-code uppercase text-[#5a5248]">Spot</dt>
@@ -568,7 +528,7 @@ export function ReservationStudio({ cart }: ReservationStudioProps) {
 
                   <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
                     <a
-                      href={BRANCHES[confirmed.branchId].directionsUrl}
+                      href={FLAGSHIP_VENUE.directionsUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="flex-1 py-2.5 px-4 rounded-xl bg-[#1a4d3e] hover:bg-[#236551] text-[#f4efe6] font-mono-code text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition"

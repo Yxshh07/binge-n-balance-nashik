@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import type { BranchId, FloorSeat, ZoneType } from '../data/bnbData';
+import type { FloorSeat, ZoneType } from '../data/bnbData';
 
 export type CameraPreset = 'isometric' | 'dining' | 'gaming' | 'top';
 
 interface ReserveFloor3DProps {
-  branchId: BranchId;
   seats: FloorSeat[];
   selectedSeatId: string;
   activeZone: 'all' | ZoneType;
@@ -31,7 +30,6 @@ const CAMERA_PRESETS: Record<
 };
 
 export function ReserveFloor3D({
-  branchId,
   seats,
   selectedSeatId,
   activeZone,
@@ -58,11 +56,6 @@ export function ReserveFloor3D({
   useEffect(() => {
     onSelectRef.current = onSelectSeat;
   }, [onSelectSeat]);
-
-  useEffect(() => {
-    setCameraPreset('isometric');
-    presetRef.current = 'isometric';
-  }, [branchId]);
 
   const applyPreset = (preset: CameraPreset) => {
     setCameraPreset(preset);
@@ -165,23 +158,18 @@ export function ReserveFloor3D({
     wallTrim.position.set(0, 1.98, -4.06);
     roomGroup.add(wallTrim);
 
-    if (branchId === 'makhmalabad') {
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.2, 1.1), wallMat);
-      pillar.position.set(0.85, 1.1, -3.55);
-      roomGroup.add(pillar);
-    }
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.26, 2.2, 1.1), wallMat);
+    pillar.position.set(0.85, 1.1, -3.55);
+    roomGroup.add(pillar);
 
     const barCounter = new THREE.Mesh(
-      new THREE.BoxGeometry(branchId === 'makhmalabad' ? 2.6 : 3.4, 0.72, 0.85),
+      new THREE.BoxGeometry(2.6, 0.72, 0.85),
       new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.6 })
     );
     barCounter.position.set(-2.6, 0.36, -3.5);
     roomGroup.add(barCounter);
 
-    const barTop = new THREE.Mesh(
-      new THREE.BoxGeometry(branchId === 'makhmalabad' ? 2.7 : 3.5, 0.07, 0.92),
-      brassMat
-    );
+    const barTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.07, 0.92), brassMat);
     barTop.position.set(-2.6, 0.74, -3.5);
     roomGroup.add(barTop);
 
@@ -559,7 +547,7 @@ export function ReserveFloor3D({
       }
       renderer.dispose();
     };
-  }, [branchId, seats]);
+  }, [seats]);
 
   return (
     <div className="w-full rounded-3xl overflow-hidden bg-[#161412] border border-[#c8a25a]/30 shadow-2xl flex flex-col">
@@ -571,22 +559,20 @@ export function ReserveFloor3D({
         </div>
 
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-full bg-white/[0.05] border border-white/12">
-          {(Object.keys(CAMERA_PRESETS) as CameraPreset[])
-            .filter((pKey) => branchId === 'makhmalabad' || pKey !== 'gaming')
-            .map((pKey) => (
-              <button
-                key={pKey}
-                type="button"
-                onClick={() => applyPreset(pKey)}
-                className={`px-2.5 py-1 rounded-full text-[10px] font-mono-code transition cursor-pointer whitespace-nowrap ${
-                  cameraPreset === pKey
-                    ? 'bg-[#c8a25a] text-[#141210] font-semibold'
-                    : 'text-[#f4efe6]/75 hover:text-[#f4efe6]'
-                }`}
-              >
-                {CAMERA_PRESETS[pKey].label}
-              </button>
-            ))}
+          {(Object.keys(CAMERA_PRESETS) as CameraPreset[]).map((pKey) => (
+            <button
+              key={pKey}
+              type="button"
+              onClick={() => applyPreset(pKey)}
+              className={`px-2.5 py-1 rounded-full text-[10px] font-mono-code transition cursor-pointer whitespace-nowrap ${
+                cameraPreset === pKey
+                  ? 'bg-[#c8a25a] text-[#141210] font-semibold'
+                  : 'text-[#f4efe6]/75 hover:text-[#f4efe6]'
+              }`}
+            >
+              {CAMERA_PRESETS[pKey].label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -642,16 +628,12 @@ export function ReserveFloor3D({
           <span className="flex items-center gap-1.5">
             <i className="w-2 h-2 rounded-full bg-[#e89b74]" /> Peach Nook
           </span>
-          {branchId === 'makhmalabad' && (
-            <>
-              <span className="flex items-center gap-1.5">
-                <i className="w-2 h-2 rounded-full bg-[#1e6b52]" /> Snooker
-              </span>
-              <span className="flex items-center gap-1.5">
-                <i className="w-2 h-2 rounded-full bg-[#c8a25a]" /> PS5 Pod
-              </span>
-            </>
-          )}
+          <span className="flex items-center gap-1.5">
+            <i className="w-2 h-2 rounded-full bg-[#1e6b52]" /> Snooker
+          </span>
+          <span className="flex items-center gap-1.5">
+            <i className="w-2 h-2 rounded-full bg-[#c8a25a]" /> PS5 Pod
+          </span>
         </div>
         <span className="text-[#f4efe6]/55">Tap any pin or drag to orbit</span>
       </div>

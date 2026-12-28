@@ -1,7 +1,4 @@
-export type BranchId = 'makhmalabad' | 'thatte-nagar';
-
-export interface BranchInfo {
-  id: BranchId;
+export interface VenueInfo {
   name: string;
   shortName: string;
   badge: string;
@@ -50,7 +47,6 @@ export type ZoneType = 'bistro' | 'peach' | 'snooker' | 'playstation' | 'communi
 
 export interface FloorSeat {
   id: string;
-  branchId: BranchId;
   label: string;
   shortLabel: string;
   zone: ZoneType;
@@ -72,6 +68,29 @@ export interface SourceAuditEntry {
   findings: string;
   opportunity: string;
 }
+
+export const FLAGSHIP_VENUE: VenueInfo = {
+  name: 'Binge N Balance — Flagship Bistro & Gaming Zone',
+  shortName: 'Makhmalabad Rd',
+  badge: 'Cafe • Bistro • Snooker & PS5',
+  address: 'Ganga Wadi, Survey No. 110/3, Makhmalabad Road, Nashik 422003',
+  landmark: 'Opp. Grape Embassy Misal, just before The Fizzy Fox',
+  hours: '09:00 AM — 11:30 PM Daily',
+  costForTwo: '₹800 — ₹1,000',
+  coordinates: '20.0265° N, 73.7700° E',
+  mapQuery:
+    'Binge N Balance Cafe and Bistro, Ganga Wadi, Makhmalabad Road, Nashik, Maharashtra 422003',
+  googleMapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Binge+N+Balance+Cafe+and+Bistro+Ganga+Wadi+Makhmalabad+Road+Nashik+422003',
+  directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=20.026489,73.770040',
+  highlights: [
+    'Tournament-Grade Snooker Arena',
+    'Sunken PlayStation 5 Pods',
+    'The Peach Hour Community Nooks',
+    'Awadhi Kebabs & Continental Bistro',
+  ],
+  rating: '4.6 ★',
+};
 
 export const CAFE_SCENES: CafeScene[] = [
   {
@@ -105,58 +124,9 @@ export const CAFE_SCENES: CafeScene[] = [
     caption:
       'Slow-smoked Lucknowi flavors paired with modern cafe staples—designed for sharing between snooker racks and PS5 sessions.',
     image: './images/lucknowi_galauti_chicken_kebabs_1798480051639.jpg',
-    tag: '₹700–₹1,000 for two',
+    tag: '₹800–₹1,000 for two',
   },
 ];
-
-export const BRANCHES: Record<BranchId, BranchInfo> = {
-  makhmalabad: {
-    id: 'makhmalabad',
-    name: 'Makhmalabad Flagship & Gaming Zone',
-    shortName: 'Makhmalabad Rd',
-    badge: 'Cafe • Bistro • Snooker & PS5',
-    address: 'Ganga Wadi, Survey No. 110/3, Makhmalabad Road, Nashik 422003',
-    landmark: 'Opp. Grape Embassy Misal, just before The Fizzy Fox',
-    hours: '09:00 AM — 11:30 PM Daily',
-    costForTwo: '₹800 — ₹1,000',
-    coordinates: '20.0265° N, 73.7700° E',
-    mapQuery: 'Binge N Balance Cafe and Bistro, Ganga Wadi, Makhmalabad Road, Nashik, Maharashtra 422003',
-    googleMapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Binge+N+Balance+Cafe+and+Bistro+Ganga+Wadi+Makhmalabad+Road+Nashik+422003',
-    directionsUrl:
-      'https://www.google.com/maps/dir/?api=1&destination=20.026489,73.770040',
-    highlights: [
-      'Tournament-Grade Snooker Arena',
-      'Sunken PlayStation Lounge Pods',
-      'The Peach Hour Community Nooks',
-      'Awadhi Kebabs & Continental Bistro',
-    ],
-    rating: '4.6 ★',
-  },
-  'thatte-nagar': {
-    id: 'thatte-nagar',
-    name: 'Thatte Nagar Cafe & Study Lounge',
-    shortName: 'Thatte Nagar',
-    badge: 'Espresso • Comfort Plates • Acoustic',
-    address: 'Giri Kale Complex, Thatte Nagar (West), College Road, Nashik 422005',
-    landmark: 'Opposite KFC, off College Road',
-    hours: '09:00 AM — 11:00 PM Daily',
-    costForTwo: '₹700 — ₹900',
-    coordinates: '20.0063° N, 73.7621° E',
-    mapQuery: 'Binge N Balance, Giri Kale Complex, Thatte Nagar, College Road, Nashik, Maharashtra 422005',
-    googleMapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=Binge+N+Balance+Giri+Kale+Complex+Thatte+Nagar+Nashik+422005',
-    directionsUrl:
-      'https://www.google.com/maps/dir/?api=1&destination=Binge+N+Balance+Giri+Kale+Complex+Thatte+Nagar+Nashik',
-    highlights: [
-      'College Road Sunlit Window Bar',
-      'Artisan Cold Coffees & Thick Shakes',
-      'Quiet Date & Remote-Work Alcoves',
-      'Quick Bistro Rolls, Momos & Pastas',
-    ],
-    rating: '4.5 ★',
-  },
-};
 
 export const SOURCE_AUDIT: SourceAuditEntry[] = [
   {
@@ -164,7 +134,7 @@ export const SOURCE_AUDIT: SourceAuditEntry[] = [
     status: 'Active Listing (Aggregator-Locked)',
     ratingOrSignal: '4.5 – 4.7 ★ | ₹800–₹1,000 for two',
     findings:
-      'Strong dining-out demand across both Makhmalabad & Thatte Nagar pockets; patrons frequently hunt for table deals and bill discounts via third-party apps.',
+      'Strong dining-out demand on Makhmalabad Road; patrons frequently hunt for table deals and bill discounts via third-party apps.',
     opportunity:
       'Direct reservation flow eliminates platform commissions and lets guests pre-book both dining booths and gaming bays in one tap.',
   },
@@ -193,7 +163,7 @@ export const SOURCE_AUDIT: SourceAuditEntry[] = [
     findings:
       'Currently relies solely on Instagram DMs and third-party food aggregators—none of which showcase the 3D spatial duality of cozy dining + tournament snooker + PlayStation.',
     opportunity:
-      'The interactive 3D Lounge Planner lets Nashik guests visually pick their snooker table, PS5 pod, or sunlit Peach Hour booth before arriving.',
+      'The interactive 3D Lounge Explorer lets Nashik guests visually pick their snooker table, PS5 pod, or sunlit Peach Hour booth before arriving.',
   },
 ];
 
@@ -344,10 +314,8 @@ export const TIME_SLOTS = [
 ];
 
 export const FLOOR_SEATS: FloorSeat[] = [
-  // MAKHMALABAD FLAGSHIP (CAFE + BISTRO + GAMING ZONE)
   {
     id: 'M-B1',
-    branchId: 'makhmalabad',
     label: 'Bistro Booth 01',
     shortLabel: 'Booth 01',
     zone: 'bistro',
@@ -361,7 +329,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
   },
   {
     id: 'M-B2',
-    branchId: 'makhmalabad',
     label: 'Bistro Booth 02',
     shortLabel: 'Booth 02',
     zone: 'bistro',
@@ -375,7 +342,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
   },
   {
     id: 'M-P1',
-    branchId: 'makhmalabad',
     label: 'Peach Hour Alcove',
     shortLabel: 'Peach Nook',
     zone: 'peach',
@@ -389,7 +355,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
   },
   {
     id: 'M-S1',
-    branchId: 'makhmalabad',
     label: 'Emerald Snooker Table I',
     shortLabel: 'Snooker I',
     zone: 'snooker',
@@ -405,7 +370,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
   },
   {
     id: 'M-S2',
-    branchId: 'makhmalabad',
     label: 'Emerald Snooker Table II',
     shortLabel: 'Snooker II',
     zone: 'snooker',
@@ -421,7 +385,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
   },
   {
     id: 'M-G1',
-    branchId: 'makhmalabad',
     label: 'PlayStation Pod Alpha',
     shortLabel: 'PS5 Alpha',
     zone: 'playstation',
@@ -437,7 +400,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
   },
   {
     id: 'M-E1',
-    branchId: 'makhmalabad',
     label: 'Social Long Table',
     shortLabel: 'Long Table',
     zone: 'community',
@@ -448,64 +410,6 @@ export const FLOOR_SEATS: FloorSeat[] = [
     position: [-0.2, -0.5],
     vibeNote: 'Monolithic walnut table for squad birthdays, board games & Peach Hour meetups.',
     availableSlots: ['12:30 PM', '03:00 PM', '05:30 PM (Peach Hour)', '07:30 PM'],
-  },
-
-  // THATTE NAGAR LOUNGE (GIRI KALE COMPLEX, COLLEGE ROAD)
-  {
-    id: 'T-P1',
-    branchId: 'thatte-nagar',
-    label: 'College Rd Window Bar',
-    shortLabel: 'Window Bar',
-    zone: 'peach',
-    zoneName: 'Sunlit Espresso Bar',
-    capacity: '1–2 Guests',
-    minGuests: 1,
-    maxGuests: 2,
-    position: [-3.0, 2.2],
-    vibeNote: 'Sun-drenched travertine counter overlooking Thatte Nagar—power outlets & fast Wi-Fi.',
-    availableSlots: ['10:00 AM', '12:30 PM', '03:00 PM', '05:30 PM (Peach Hour)', '07:30 PM'],
-  },
-  {
-    id: 'T-B1',
-    branchId: 'thatte-nagar',
-    label: 'Giri Kale Booth 01',
-    shortLabel: 'Booth 01',
-    zone: 'bistro',
-    zoneName: 'Bistro Seating',
-    capacity: '2–4 Guests',
-    minGuests: 2,
-    maxGuests: 4,
-    position: [-2.4, -1.6],
-    vibeNote: 'Cozy cushioned booth for signature cold coffees, burgers & unhurried catch-ups.',
-    availableSlots: ['10:00 AM', '12:30 PM', '05:30 PM (Peach Hour)', '07:30 PM', '09:30 PM'],
-  },
-  {
-    id: 'T-B2',
-    branchId: 'thatte-nagar',
-    label: 'Giri Kale Booth 02',
-    shortLabel: 'Booth 02',
-    zone: 'bistro',
-    zoneName: 'Bistro Seating',
-    capacity: '2–4 Guests',
-    minGuests: 2,
-    maxGuests: 4,
-    position: [1.6, -1.8],
-    vibeNote: 'Corner banquette set back from the street hum—great for evening shakes & pasta.',
-    availableSlots: ['12:30 PM', '03:00 PM', '05:30 PM (Peach Hour)', '07:30 PM', '09:30 PM'],
-  },
-  {
-    id: 'T-E1',
-    branchId: 'thatte-nagar',
-    label: 'Acoustic Squad Table',
-    shortLabel: 'Squad Table',
-    zone: 'community',
-    zoneName: 'Group Lounge',
-    capacity: '4–6 Guests',
-    minGuests: 3,
-    maxGuests: 6,
-    position: [2.2, 1.8],
-    vibeNote: 'Round travertine social table in the heart of the Thatte Nagar lounge.',
-    availableSlots: ['10:00 AM', '03:00 PM', '05:30 PM (Peach Hour)', '07:30 PM', '09:30 PM'],
   },
 ];
 
@@ -523,7 +427,7 @@ export const GUEST_VOICES = [
     rating: 'Local Pick',
     quote:
       'Saw @binge_n_balance near Grape Embassy and walked in for The Peach Hour. Super chill aesthetic, great cold coffee, zero pretentious vibes.',
-    author: 'Rhea K. • College Road',
+    author: 'Rhea K. • Makhmalabad Rd',
     tag: 'The Peach Hour',
   },
   {

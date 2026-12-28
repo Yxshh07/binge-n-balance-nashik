@@ -7,128 +7,100 @@ import {
   Navigation,
   Satellite,
   Map as MapIcon,
+  Sparkles,
 } from 'lucide-react';
-import { BRANCHES, type BranchId } from '../data/bnbData';
+import { FLAGSHIP_VENUE } from '../data/bnbData';
 
 interface LocationMapSectionProps {
   onJumpToReserve: () => void;
 }
 
 export function LocationMapSection({ onJumpToReserve }: LocationMapSectionProps) {
-  const [selectedBranch, setSelectedBranch] = useState<BranchId>('makhmalabad');
   const [mapType, setMapType] = useState<'m' | 'k'>('m'); // 'm' = roadmap, 'k' = satellite
 
-  const active = BRANCHES[selectedBranch];
   const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(
-    active.mapQuery
+    FLAGSHIP_VENUE.mapQuery
   )}&t=${mapType}&z=16&ie=UTF8&iwloc=&output=embed`;
 
   return (
     <section id="locations" className="py-24 px-4 sm:px-8 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        {/* Left 6 cols: Nashik Outlet Details & Google Maps Actions */}
+        {/* Left 6 cols: Makhmalabad Flagship Details & Google Maps Actions */}
         <div className="lg:col-span-6 space-y-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d95d39]/12 border border-[#d95d39]/25 font-mono-code text-[11px] uppercase tracking-widest text-[#d95d39] mb-4">
               <Compass className="w-3.5 h-3.5" />
-              Google Maps • Nashik Locations
+              Google Maps • Makhmalabad Road, Nashik
             </div>
             <h2 className="font-serif-editorial text-4xl sm:text-5xl font-semibold tracking-tight text-[#141210] leading-[1.06]">
               Find Binge N Balance <span className="italic text-[#d95d39]">On the Map</span>
             </h2>
             <p className="mt-3 text-[#5a5248] text-base leading-relaxed">
-              Toggle between our Makhmalabad Road Flagship &amp; Gaming Zone (right opposite Grape
-              Embassy Misal) and our Thatte Nagar College Road lounge to preview the exact Google
-              Map pin and launch turn-by-turn directions.
+              Visit our flagship cafe, bistro, and snooker &amp; PlayStation gaming zone in Ganga
+              Wadi on Makhmalabad Road—right opposite Grape Embassy Misal and just before The Fizzy
+              Fox.
             </p>
           </div>
 
-          {/* Branch Selector Cards */}
-          <div className="space-y-4">
-            {(Object.keys(BRANCHES) as BranchId[]).map((id) => {
-              const b = BRANCHES[id];
-              const isSelected = selectedBranch === id;
-              return (
-                <div
-                  key={id}
-                  onClick={() => setSelectedBranch(id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') setSelectedBranch(id);
-                  }}
-                  className={`p-5 sm:p-6 rounded-3xl border transition cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#141210] text-[#f4efe6] border-[#c8a25a] shadow-xl'
-                      : 'bg-[#ebe3d5]/60 text-[#141210] border-[#141210]/12 hover:bg-[#ebe3d5]'
-                  }`}
+          {/* Single Flagship Location Card */}
+          <div className="p-6 sm:p-7 rounded-3xl bg-[#141210] text-[#f4efe6] border border-[#c8a25a]/60 shadow-xl space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="font-mono-code text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#d95d39] text-[#f4efe6]">
+                {FLAGSHIP_VENUE.badge}
+              </span>
+              <span className="font-mono-code text-xs text-[#c8a25a]">
+                {FLAGSHIP_VENUE.coordinates}
+              </span>
+            </div>
+
+            <h3 className="font-serif-editorial text-2xl sm:text-3xl font-semibold">
+              {FLAGSHIP_VENUE.name}
+            </h3>
+
+            <p className="text-sm text-[#f4efe6]/80 flex items-start gap-2.5 leading-relaxed">
+              <MapPin className="w-4 h-4 text-[#d95d39] shrink-0 mt-1" />
+              <span>
+                {FLAGSHIP_VENUE.address} — <em>{FLAGSHIP_VENUE.landmark}</em>
+              </span>
+            </p>
+
+            <div className="flex flex-wrap gap-2 pt-1">
+              {FLAGSHIP_VENUE.highlights.map((h) => (
+                <span
+                  key={h}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-mono-code text-[#f4efe6]/85"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`font-mono-code text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full ${
-                        isSelected
-                          ? 'bg-[#d95d39] text-[#f4efe6]'
-                          : 'bg-[#141210]/10 text-[#5a5248]'
-                      }`}
-                    >
-                      {b.badge}
-                    </span>
-                    <span
-                      className={`font-mono-code text-xs ${
-                        isSelected ? 'text-[#c8a25a]' : 'text-[#5a5248]'
-                      }`}
-                    >
-                      {b.coordinates}
-                    </span>
-                  </div>
+                  <Sparkles className="w-3 h-3 text-[#c8a25a]" />
+                  {h}
+                </span>
+              ))}
+            </div>
 
-                  <h3 className="font-serif-editorial text-2xl font-semibold mt-3">{b.name}</h3>
-                  <p
-                    className={`text-sm mt-1.5 flex items-start gap-2 ${
-                      isSelected ? 'text-[#f4efe6]/80' : 'text-[#5a5248]'
-                    }`}
-                  >
-                    <MapPin className="w-4 h-4 text-[#d95d39] shrink-0 mt-0.5" />
-                    <span>
-                      {b.address} — <em>{b.landmark}</em>
-                    </span>
-                  </p>
-
-                  <div className="mt-4 pt-4 border-t border-current/10 flex flex-wrap items-center justify-between gap-3">
-                    <span className="font-mono-code text-xs flex items-center gap-1.5 opacity-80">
-                      <Clock className="w-3.5 h-3.5 text-[#c8a25a]" />
-                      {b.hours}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <a
-                        href={b.directionsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-mono-code transition ${
-                          isSelected
-                            ? 'bg-[#f4efe6] text-[#141210] hover:bg-[#c8a25a]'
-                            : 'bg-[#141210] text-[#f4efe6] hover:bg-[#d95d39]'
-                        }`}
-                      >
-                        <Navigation className="w-3.5 h-3.5" />
-                        Directions
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono-code text-xs flex items-center gap-1.5 text-[#f4efe6]/80">
+                <Clock className="w-3.5 h-3.5 text-[#c8a25a]" />
+                {FLAGSHIP_VENUE.hours}
+              </span>
+              <a
+                href={FLAGSHIP_VENUE.directionsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#f4efe6] text-[#141210] hover:bg-[#c8a25a] text-xs font-mono-code font-semibold transition"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                Get Directions
+              </a>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
-              href={active.googleMapsUrl}
+              href={FLAGSHIP_VENUE.googleMapsUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#1a4d3e] hover:bg-[#236551] text-[#f4efe6] font-display font-bold text-xs uppercase tracking-wider transition shadow-lg"
             >
-              Open {active.shortName} in Google Maps
+              Open in Google Maps
               <ArrowUpRight className="w-4 h-4" />
             </a>
             <button
@@ -148,7 +120,7 @@ export function LocationMapSection({ onJumpToReserve }: LocationMapSectionProps)
             <div className="px-4 py-3 bg-[#141210] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
               <span className="px-3 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[11px] font-mono-code uppercase tracking-wider text-[#f4efe6] flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#d95d39] animate-pulse" />
-                Google Maps • {active.shortName}
+                Google Maps • {FLAGSHIP_VENUE.shortName}
               </span>
 
               <div className="flex items-center gap-1 p-1 rounded-full bg-white/[0.06] border border-white/12">
@@ -182,8 +154,8 @@ export function LocationMapSection({ onJumpToReserve }: LocationMapSectionProps)
             {/* 1:1 Big Square Live Google Map Viewport */}
             <div className="relative aspect-square w-full bg-[#1b1917]">
               <iframe
-                key={`${selectedBranch}-${mapType}`}
-                title={`Google Map location for ${active.name}`}
+                key={mapType}
+                title={`Google Map location for ${FLAGSHIP_VENUE.name}`}
                 src={embedSrc}
                 className="w-full h-full border-0"
                 loading="lazy"
@@ -196,14 +168,14 @@ export function LocationMapSection({ onJumpToReserve }: LocationMapSectionProps)
             <div className="p-3.5 sm:p-4 bg-[#141210] border-t border-white/10 text-[#f4efe6] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="font-mono-code text-[10px] uppercase tracking-wider text-[#c8a25a]">
-                  {active.coordinates}
+                  {FLAGSHIP_VENUE.coordinates}
                 </div>
                 <div className="text-xs sm:text-sm font-medium truncate mt-0.5">
-                  {active.address}
+                  {FLAGSHIP_VENUE.address}
                 </div>
               </div>
               <a
-                href={active.directionsUrl}
+                href={FLAGSHIP_VENUE.directionsUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#d95d39] hover:bg-[#e86e4a] text-[#f4efe6] text-xs font-mono-code transition"

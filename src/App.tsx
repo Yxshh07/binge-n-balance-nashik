@@ -10,7 +10,7 @@ import {
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
-import { BRANCHES } from './data/bnbData';
+import { FLAGSHIP_VENUE } from './data/bnbData';
 import { CafeSceneGallery } from './components/CafeSceneGallery';
 import { MenuStudio } from './components/MenuStudio';
 import { ReservationStudio } from './components/ReservationStudio';
@@ -152,7 +152,7 @@ export function App() {
               className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#ebe3d5] border border-[#141210]/12 text-[11px] font-mono-code uppercase tracking-widest text-[#141210]"
             >
               <span className="w-2 h-2 rounded-full bg-[#d95d39] animate-pulse" />
-              Makhmalabad Rd &amp; Thatte Nagar • Nashik
+              Makhmalabad Road • Nashik
             </motion.div>
 
             <motion.h1
@@ -315,8 +315,8 @@ export function App() {
                 image: './images/peach_hour_window_alcove_1798480082024.jpg',
                 tag: '04 / The Balance',
                 title: 'The Peach Hour & Window Nooks',
-                desc: 'Golden-hour community meetups, date booths by arched windows, and private group tables in Makhmalabad & Thatte Nagar.',
-                badge: 'Makhmalabad & Thatte Nagar',
+                desc: 'Golden-hour community meetups, date booths by arched windows, and private group tables at our Makhmalabad Road sanctuary.',
+                badge: 'Ganga Wadi, Makhmalabad',
               },
             ] as const
           ).map((card, idx) => (
@@ -406,51 +406,50 @@ export function App() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {Object.values(BRANCHES).map((b) => (
-                <div
-                  key={b.id}
-                  className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 space-y-3"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#c8a25a]">
-                      {b.badge}
-                    </span>
-                    <span className="font-mono-code text-xs text-[#e88d67]">{b.rating}</span>
-                  </div>
-                  <h3 className="font-serif-editorial text-xl font-semibold">{b.name}</h3>
-                  <p className="text-xs text-[#f4efe6]/70 flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-[#d95d39] shrink-0 mt-0.5" />
-                    <span>
-                      {b.address} — <em>{b.landmark}</em>
-                    </span>
-                  </p>
-                  <p className="text-xs text-[#f4efe6]/65 flex items-center justify-between gap-2 font-mono-code">
-                    <span className="flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-[#c8a25a]" />
-                      {b.hours}
-                    </span>
-                    <a
-                      href={b.googleMapsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[#e88d67] hover:underline"
-                    >
-                      Map ↗
-                    </a>
-                  </p>
-                  <div className="pt-2 flex flex-wrap gap-1.5">
-                    {b.highlights.map((h) => (
-                      <span
-                        key={h}
-                        className="px-2.5 py-1 rounded-full bg-black/35 text-[10px] font-mono-code text-[#f4efe6]/75"
-                      >
-                        {h}
-                      </span>
-                    ))}
-                  </div>
+            <div className="lg:col-span-7">
+              <div className="p-6 sm:p-8 rounded-3xl bg-white/[0.04] border border-white/10 space-y-4">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-mono-code text-[11px] uppercase tracking-wider text-[#c8a25a]">
+                    {FLAGSHIP_VENUE.badge}
+                  </span>
+                  <span className="font-mono-code text-xs text-[#e88d67]">
+                    {FLAGSHIP_VENUE.rating} • {FLAGSHIP_VENUE.costForTwo} for two
+                  </span>
                 </div>
-              ))}
+                <h3 className="font-serif-editorial text-2xl sm:text-3xl font-semibold">
+                  {FLAGSHIP_VENUE.name}
+                </h3>
+                <p className="text-sm text-[#f4efe6]/75 flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#d95d39] shrink-0 mt-0.5" />
+                  <span>
+                    {FLAGSHIP_VENUE.address} — <em>{FLAGSHIP_VENUE.landmark}</em>
+                  </span>
+                </p>
+                <div className="text-xs text-[#f4efe6]/70 flex items-center justify-between gap-3 flex-wrap font-mono-code">
+                  <span className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#c8a25a]" />
+                    {FLAGSHIP_VENUE.hours}
+                  </span>
+                  <a
+                    href={FLAGSHIP_VENUE.googleMapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#e88d67] hover:underline"
+                  >
+                    Open in Google Maps ↗
+                  </a>
+                </div>
+                <div className="pt-2 flex flex-wrap gap-2">
+                  {FLAGSHIP_VENUE.highlights.map((h) => (
+                    <span
+                      key={h}
+                      className="px-3 py-1.5 rounded-full bg-black/35 text-[11px] font-mono-code text-[#f4efe6]/80"
+                    >
+                      {h}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
 
@@ -459,7 +458,7 @@ export function App() {
               <Coffee className="w-3.5 h-3.5 text-[#c8a25a]" />
               Binge N Balance (BNB) Nashik — Flagship Interactive Web Demo
             </span>
-            <span>Makhmalabad Rd • Thatte Nagar • Open 09:00 AM – 11:30 PM</span>
+            <span>Ganga Wadi, Makhmalabad Rd • Open 09:00 AM – 11:30 PM</span>
           </div>
         </div>
       </footer>

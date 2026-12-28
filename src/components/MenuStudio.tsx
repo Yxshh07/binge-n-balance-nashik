@@ -251,7 +251,7 @@ export function MenuStudio({ cart, onUpdateCart, onOpenTray }: MenuStudioProps) 
             Full Cafe Counter Lineup
           </span>
           <p className="font-serif-editorial text-lg font-medium text-[#141210] mt-0.5">
-            Also served daily at Makhmalabad &amp; Thatte Nagar
+            Also served daily at our Makhmalabad Road Flagship
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
